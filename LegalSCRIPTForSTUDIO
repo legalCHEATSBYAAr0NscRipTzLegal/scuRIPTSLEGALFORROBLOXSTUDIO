@@ -1,0 +1,284 @@
+-- CONFIGURACIÓN PRINCIPAL
+local ReachSize = 15 -- Tamaño de la hitbox de tu arma
+local IsDisabled = false -- Inicia apagado por defecto
+
+local HitboxColorIndex = 1
+local HitboxColors = {
+    Color3.fromRGB(0, 0, 0),       -- Negro (Original)
+    Color3.fromRGB(255, 0, 0),     -- Rojo
+    Color3.fromRGB(0, 255, 0),     -- Verde
+    Color3.fromRGB(0, 150, 255),   -- Azul
+    Color3.fromRGB(241, 196, 15)   -- Amarillo
+}
+local HitboxColorNames = {"NEGRO", "ROJO", "VERDE", "AZUL", "AMARILLO"}
+
+-- Tabla para almacenar el estado original de cada parte de la espada
+local OriginalWeaponParts = {}
+
+-- SERVICES
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI BASE
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local FrameCorner = Instance.new("UICorner")
+
+-- BOTONES Y ELEMENTOS
+local OnButton = Instance.new("TextButton")
+local OnCorner = Instance.new("UICorner")
+
+local OffButton = Instance.new("TextButton")
+local OffCorner = Instance.new("UICorner")
+
+local SizeBox = Instance.new("TextBox")
+local SizeCorner = Instance.new("UICorner")
+
+local ApplyButton = Instance.new("TextButton")
+local ApplyCorner = Instance.new("UICorner")
+
+local ColorButton = Instance.new("TextButton")
+local ColorCorner = Instance.new("UICorner")
+
+-- ELEMENTOS RAINBOW (CONTORNOS)
+local MainStroke = Instance.new("UIStroke")
+local MainGradient = Instance.new("UIGradient")
+
+local OnStroke = Instance.new("UIStroke")
+local OnGradient = Instance.new("UIGradient")
+
+local OffStroke = Instance.new("UIStroke")
+local OffGradient = Instance.new("UIGradient")
+
+local SizeStroke = Instance.new("UIStroke")
+local SizeGradient = Instance.new("UIGradient")
+
+local ApplyStroke = Instance.new("UIStroke")
+local ApplyGradient = Instance.new("UIGradient")
+
+local ColorStroke = Instance.new("UIStroke")
+local ColorGradient = Instance.new("UIGradient")
+
+-- CONFIGURACIÓN DEL MENÚ PRINCIPAL
+ScreenGui.Parent = game.CoreGui
+
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 220, 0, 260)
+Frame.Position = UDim2.new(0.05, 0, 0.4, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.Active = true
+
+FrameCorner.CornerRadius = UDim.new(0, 12)
+FrameCorner.Parent = Frame
+
+-- 🔥 SISTEMA DE ARRASTRE SEGURO PARA MÓVIL Y PC
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+    local delta = input.Position - dragStart
+    Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+Frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Frame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        update(input)
+    end
+end)
+
+-- APLICAR BORDES RAINBOW
+local function AplicarBordeRainbow(objetoFrame, stroke, gradient)
+    stroke.Parent = objetoFrame
+    stroke.Thickness = 2
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    
+    gradient.Parent = stroke
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+        ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 255, 0)),
+        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0, 255, 0)),
+        ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 255, 255)),
+        ColorSequenceKeypoint.new(0.8, Color3.fromRGB(0, 0, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+    })
+end
+
+AplicarBordeRainbow(Frame, MainStroke, MainGradient)
+
+-- ESTILO DEL BOTÓN "ON"
+OnButton.Parent = Frame
+OnButton.Size = UDim2.new(0, 90, 0, 35)
+OnButton.Position = UDim2.new(0, 15, 0, 15)
+OnButton.Text = "ON"
+OnButton.Font = Enum.Font.GothamBold
+OnButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30) 
+OnButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OnButton.TextSize = 14
+OnCorner.CornerRadius = UDim.new(0, 6)
+OnCorner.Parent = OnButton
+AplicarBordeRainbow(OnButton, OnStroke, OnGradient)
+
+-- ESTILO DEL BOTÓN "OFF"
+OffButton.Parent = Frame
+OffButton.Size = UDim2.new(0, 90, 0, 35)
+OffButton.Position = UDim2.new(0, 115, 0, 15)
+OffButton.Text = "OFF"
+OffButton.Font = Enum.Font.GothamBold
+OffButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30) 
+OffButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OffButton.TextSize = 14
+OffCorner.CornerRadius = UDim.new(0, 6)
+OffCorner.Parent = OffButton
+AplicarBordeRainbow(OffButton, OffStroke, OffGradient)
+
+-- ESTILO DEL TEXTBOX
+SizeBox.Parent = Frame
+SizeBox.Size = UDim2.new(0, 190, 0, 35)
+SizeBox.Position = UDim2.new(0, 15, 0, 65)
+SizeBox.PlaceholderText = "Escribe tamaño (ej: 25)"
+SizeBox.Text = ""
+SizeBox.Font = Enum.Font.Gotham
+SizeBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+SizeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SizeBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 130)
+SizeBox.TextSize = 13
+SizeCorner.CornerRadius = UDim.new(0, 6)
+SizeCorner.Parent = SizeBox
+AplicarBordeRainbow(SizeBox, SizeStroke, SizeGradient)
+
+-- ESTILO DEL BOTÓN "APLICAR TAMAÑO"
+ApplyButton.Parent = Frame
+ApplyButton.Size = UDim2.new(0, 190, 0, 40)
+ApplyButton.Position = UDim2.new(0, 15, 0, 115)
+ApplyButton.Text = "APLICAR TAMAÑO"
+ApplyButton.Font = Enum.Font.GothamBold
+ApplyButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ApplyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ApplyButton.TextSize = 13
+ApplyCorner.CornerRadius = UDim.new(0, 8)
+ApplyCorner.Parent = ApplyButton
+AplicarBordeRainbow(ApplyButton, ApplyStroke, ApplyGradient)
+
+-- ESTILO DEL BOTÓN "CAMBIAR COLOR"
+ColorButton.Parent = Frame
+ColorButton.Size = UDim2.new(0, 190, 0, 40)
+ColorButton.Position = UDim2.new(0, 15, 0, 170)
+ColorButton.Text = "COLOR: NEGRO"
+ColorButton.Font = Enum.Font.GothamBold
+ColorButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ColorButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ColorButton.TextSize = 13
+ColorCorner.CornerRadius = UDim.new(0, 8)
+ColorCorner.Parent = ColorButton
+AplicarBordeRainbow(ColorButton, ColorStroke, ColorGradient)
+
+-- ANIMACIÓN RAINBOW CONTINUA
+RunService.RenderStepped:Connect(function()
+    local rotacion = (tick() * 45) % 360
+    MainGradient.Rotation = rotacion
+    OnGradient.Rotation = rotacion
+    OffGradient.Rotation = rotacion
+    SizeGradient.Rotation = rotacion
+    ApplyGradient.Rotation = rotacion
+    ColorGradient.Rotation = rotacion
+end)
+
+-- ==========================================
+-- LÓGICA DE DETECCIÓN Y EXPANSIÓN MULTI-PART
+-- ==========================================
+
+-- Botón ON
+OnButton.MouseButton1Click:Connect(function()
+    IsDisabled = true
+end)
+
+-- Botón OFF (Devuelve todo a su tamaño exacto de fábrica)
+OffButton.MouseButton1Click:Connect(function()
+    IsDisabled = false
+    
+    for parte, datosOriginales in pairs(OriginalWeaponParts) do
+        if parte and parte.Parent then
+            parte.Size = datosOriginales.Size
+            parte.Transparency = datosOriginales.Transparency
+            parte.Material = datosOriginales.Material
+            parte.CanCollide = datosOriginales.CanCollide
+            parte.Massless = datosOriginales.Massless -- Restaura la masa original
+        end
+    end
+    table.clear(OriginalWeaponParts)
+end)
+
+-- Cambiar Tamaño
+ApplyButton.MouseButton1Click:Connect(function()
+    local number = tonumber(SizeBox.Text)
+    if number and number > 0 then
+        ReachSize = number
+    end
+end)
+
+-- Cambiar Color
+ColorButton.MouseButton1Click:Connect(function()
+    HitboxColorIndex = HitboxColorIndex + 1
+    if HitboxColorIndex > #HitboxColors then
+        HitboxColorIndex = 1
+    end
+    ColorButton.Text = "COLOR: " .. HitboxColorNames[HitboxColorIndex]
+end)
+
+-- BUCLE ULTRA-DETECTOR MEJORADO (Con físicas anti-teletransporte fijas)
+RunService.RenderStepped:Connect(function()
+    if IsDisabled then
+        local character = LocalPlayer.Character
+        if character then
+            local herramienta = character:FindFirstChildOfClass("Tool")
+            if herramienta then
+                -- Escaneamos CUALQUIER parte física interna que tenga la espada
+                for _, parte in ipairs(herramienta:GetDescendants()) do
+                    if parte:IsA("BasePart") or parte:IsA("MeshPart") then
+                        
+                        -- Si es la primera vez que vemos esta pieza, guardamos sus valores originales completo
+                        if not OriginalWeaponParts[parte] then
+                            OriginalWeaponParts[parte] = {
+                                Size = parte.Size,
+                                Transparency = parte.Transparency,
+                                Material = parte.Material,
+                                CanCollide = parte.CanCollide,
+                                Massless = parte.Massless -- Registramos su peso base
+                            }
+                        end
+                        
+                        -- 🔥 AQUÍ SE ARREGLA EL PROBLEMA DEL TELETRANSPORTE CONTINUO:
+                        parte.CanCollide = false -- Forza colisión desactivada en tiempo real
+                        parte.Massless = true    -- Elimina el peso físico de la hitbox gigante
+                        
+                        -- Escalamos la pieza al tamaño del cuadro elegido
+                        parte.Size = Vector3.new(ReachSize, ReachSize, ReachSize)
+                        parte.Transparency = 0.6 
+                        parte.Color = HitboxColors[HitboxColorIndex]
+                        parte.Material = Enum.Material.Neon
+                    end
+                end
+            end
+        end
+    end
+end)
